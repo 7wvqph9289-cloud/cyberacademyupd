@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Көшбасшылар кестесі — CyberAcademy{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-2">
+      <div class="text-sm text-slate-400">
+        <a href="{% url 'learning:home' %}" class="hover:text-slate-200">Басты бет</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-300">Көшбасшылар кестесі</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-semibold leading-tight">Көшбасшылар кестесі</h1>
+      <p class="text-slate-300 max-w-3xl">
+        XP жинап, деңгей көтеріңіз. Рейтинг — мотивация, бірақ бастысы білім ✨
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'learning:course_list' %}"
+         class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900">
+        Курстарды көру
+      </a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts:profile' %}"
+           class="rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/15">
+          Жеке кабинет
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Top 3 (podium) -->
+  <div class="grid gap-4 lg:grid-cols-3">
+    {% for s in leaders|slice:":3" %}
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/25 p-5 relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 h-28 w-28 rounded-full bg-gradient-to-br from-cyan-400/25 to-violet-500/25 blur-2xl"></div>
+
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-xs text-slate-400">TOP {{ forloop.counter }}</div>
+            <div class="mt-1 text-lg font-semibold">
+              {{ s.user.get_username }}
+            </div>
+            <div class="mt-1 text-sm text-slate-400">
+              Lv {{ s.level }} • {{ s.xp }} XP
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-right">
+            <div class="text-[10px] text-slate-500">Стрик</div>
+            <div class="text-sm font-semibold text-slate-200">
+              {{ s.streak_days }} күн
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 h-2 rounded-full bg-slate-800 overflow-hidden">
+          {# визуал: TOP-3 үшін жай ғана әртүрлі толтыру #}
+          <div class="h-full
+              {% if forloop.counter == 1 %}w-[100%]
+              {% elif forloop.counter == 2 %}w-[85%]
+              {% else %}w-[70%]
+              {% endif %}
+              bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="lg:col-span-3 rounded-2xl border border-slate-800 bg-slate-900/20 p-8 text-center">
+        <div class="text-slate-200 font-semibold">Әзірге көшбасшылар жоқ</div>
+        <div class="text-slate-400 text-sm mt-2">Алғашқы XP жинап, рейтингті бастаңыз.</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Full table -->
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/20 overflow-hidden">
+    <div class="p-5 border-b border-slate-800">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold">Жалпы рейтинг</h2>
+          <p class="text-sm text-slate-400">Ең көп XP жинаған қолданушылар тізімі</p>
+        </div>
+        <div class="text-sm text-slate-400">
+          Көрсетілген: {{ leaders|length }} адам
+        </div>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-950/40 text-slate-400">
+          <tr>
+            <th class="text-left font-medium px-5 py-3">#</th>
+            <th class="text-left font-medium px-5 py-3">Қолданушы</th>
+            <th class="text-left font-medium px-5 py-3">Деңгей</th>
+            <th class="text-left font-medium px-5 py-3">XP</th>
+            <th class="text-left font-medium px-5 py-3">Стрик</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          {% for s in leaders %}
+            <tr class="hover:bg-slate-950/30 transition">
+              <td class="px-5 py-4 text-slate-400">
+                {{ forloop.counter }}
+              </td>
+              <td class="px-5 py-4">
+                <div class="flex items-center gap-3">
+                  <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-400/25 to-violet-500/25 border border-slate-800"></div>
+                  <div class="min-w-0">
+                    <div class="font-medium text-slate-200 truncate">
+                      {{ s.user.get_username }}
+                      {% if user.is_authenticated and s.user_id == user.id %}
+                        <span class="ml-2 text-xs rounded-lg bg-emerald-500/15 border border-emerald-500/20 px-2 py-1 text-emerald-200">Сіз</span>
+                      {% endif %}
+                    </div>
+                    <div class="text-xs text-slate-500">Қатысушы</div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-5 py-4 text-slate-200">
+                Lv {{ s.level }}
+              </td>
+              <td class="px-5 py-4">
+                <span class="inline-flex items-center rounded-xl bg-white/5 border border-slate-800 px-3 py-1.5 text-slate-200">
+                  {{ s.xp }} XP
+                </span>
+              </td>
+              <td class="px-5 py-4 text-slate-400">
+                {{ s.streak_days }} күн
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td class="px-5 py-8 text-center text-slate-400" colspan="5">
+                Әзірге рейтинг бос. Бірінші квиз тапсырып, XP жинап көріңіз.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="p-5 border-t border-slate-800 text-xs text-slate-500">
+      Ескерту: бұл рейтинг оқу мотивациясы үшін. Негізгі мақсат — қауіпсіздік мәдениетін қалыптастыру.
+    </div>
+  </div>
+
+</div>
+{% endblock %}

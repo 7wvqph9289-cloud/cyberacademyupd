@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        /* PDF парағының баптаулары */
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'DejaVu Sans', sans-serif; /* Қазақ әріптері үшін маңызды */
+            margin: 0;
+            padding: 0;
+            color: #1a202c;
+            background-color: #ffffff;
+        }
+
+        /* Негізгі контейнер */
+        .certificate-wrapper {
+            width: 297mm;
+            height: 210mm;
+            position: relative;
+            border: 15mm solid #0f172a; /* Қалың қара-көк жиек */
+            box-sizing: border-box;
+            background-image: radial-gradient(circle at 50% 50%, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        /* Декоративті бұрыштар */
+        .corner-decoration {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: #06b6d4; /* Cyan */
+            opacity: 0.1;
+        }
+        .top-right { top: 0; right: 0; border-radius: 0 0 0 100%; }
+        .bottom-left { bottom: 0; left: 0; border-radius: 0 100% 0 0; }
+
+        .content {
+            text-align: center;
+            padding-top: 40px;
+        }
+
+        .brand-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0f172a;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 4px;
+        }
+
+        .cert-title {
+            font-size: 56px;
+            font-weight: bold;
+            color: #1e293b;
+            margin: 30px 0;
+            letter-spacing: 5px;
+        }
+
+        .recipient-label {
+            font-size: 18px;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .recipient-name {
+            font-size: 48px;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 20px 0;
+            border-bottom: 2px solid #06b6d4;
+            display: inline-block;
+            padding: 0 40px 10px 40px;
+        }
+
+        .course-info {
+            font-size: 22px;
+            margin-top: 20px;
+            color: #334155;
+        }
+
+        .course-title {
+            font-weight: bold;
+            color: #0891b2;
+        }
+
+        /* Статистика кестесі */
+        .stats-table {
+            margin: 40px auto;
+            border-collapse: collapse;
+            width: 60%;
+        }
+
+        .stats-table td {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        /* Төменгі жағы (signatures) */
+        .footer {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            padding: 0 80px;
+            box-sizing: border-box;
+        }
+
+        .footer-table {
+            width: 100%;
+        }
+
+        .signature-line {
+            border-top: 1px solid #cbd5e1;
+            margin-top: 40px;
+            padding-top: 10px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .verification-info {
+            font-size: 10px;
+            color: #94a3b8;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-wrapper">
+        <div class="corner-decoration top-right"></div>
+        <div class="corner-decoration bottom-left"></div>
+
+        <div class="content">
+            <div class="brand-name">CYBER ACADEMY</div>
+            <div class="brand-subtitle">Digital Learning Platform</div>
+
+            <h1 class="cert-title">СЕРТИФИКАТ</h1>
+            
+            <p class="recipient-label">Бұл құжат оқуды сәтті аяқтағанын растайды:</p>
+            
+            <div class="recipient-name">{{ display_name }}</div>
+
+            <div class="course-info">
+                Курс атауы: <span class="course-title">«{{ course.title }}»</span>
+            </div>
+
+            <table class="stats-table">
+                <tr>
+                    <td>
+                        <div class="stat-label">Нәтиже</div>
+                        <div class="stat-value">{{ progress_percent }}%</div>
+                    </td>
+                    <td>
+                        <div class="stat-label">Баға</div>
+                        <div class="stat-value">{{ grade.label }}</div>
+                    </td>
+                    <td>
+                        <div class="stat-label">Сабақ саны</div>
+                        <div class="stat-value">{{ total_lessons }}</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="footer">
+            <table class="footer-table">
+                <tr>
+                    <td style="width: 40%; text-align: left;">
+                        <div class="verification-info">
+                            ID: {{ certificate_id }}<br>
+                            Күні: {{ issued_at|date:"d.m.Y" }}
+                        </div>
+                    </td>
+                    <td style="width: 20%; text-align: center;">
+                        <div style="width: 80px; height: 80px; border: 2px double #06b6d4; border-radius: 50%; margin: 0 auto; line-height: 80px; color: #06b6d4; font-size: 10px;">
+                            БЕКІТІЛДІ
+                        </div>
+                    </td>
+                    <td style="width: 40%; text-align: right;">
+                        <div class="signature-line">
+                            CyberAcademy Директоры
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

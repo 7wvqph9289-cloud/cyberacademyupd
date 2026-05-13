@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Phish Hunt — CyberAcademy{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <div class="text-sm text-slate-400">
+        <a href="{% url 'learning:home' %}" class="hover:text-slate-200">Басты бет</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-300">Phish Hunt</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-semibold">Phish Hunt</h1>
+      <p class="text-slate-300">Хатты қарап, бұл фишинг пе әлде қауіпсіз бе — анықта.</p>
+    </div>
+
+    <form method="post" action="{% url 'learning:phish_reset' %}" data-fullscreen-loader="Қайта бастау">
+      {% csrf_token %}
+      <button class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900">
+        Қайта бастау
+      </button>
+    </form>
+  </div>
+
+  {% if finished %}
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/25 p-6">
+      <div class="text-sm text-slate-400">Нәтиже</div>
+      <div class="mt-2 text-3xl font-semibold">
+        {{ correct }} / {{ total }}
+      </div>
+      <div class="mt-2 text-slate-300">
+        Қате жауап: <span class="text-rose-200 font-medium">{{ wrong }}</span>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="{% url 'learning:course_list' %}" class="rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/15">
+          Курстарды көру
+        </a>
+        <form method="post" action="{% url 'learning:phish_reset' %}" data-fullscreen-loader="Қайта бастау">
+          {% csrf_token %}
+          <button class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900">
+            Тағы ойнау
+          </button>
+        </form>
+      </div>
+    </div>
+
+  {% else %}
+
+    {% if last %}
+      <div class="rounded-2xl border border-slate-800 p-5
+                  {% if last.is_correct %} bg-emerald-500/10 {% else %} bg-rose-500/10 {% endif %}">
+        <div class="font-semibold">
+          {% if last.is_correct %} ✅ Дұрыс {% else %} ❌ Қате {% endif %}
+        </div>
+        <div class="mt-2 text-sm text-slate-200">{{ last.explanation }}</div>
+        {% if last.tip %}
+          <div class="mt-2 text-sm text-slate-300">
+            <span class="text-slate-400">Кеңес:</span> {{ last.tip }}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/25 p-6">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-400">From</div>
+              <div class="mt-1 font-semibold text-slate-100 break-all">{{ scenario.sender }}</div>
+
+              <div class="mt-4 text-xs text-slate-400">Subject</div>
+              <div class="mt-1 text-slate-100 font-medium">{{ scenario.subject }}</div>
+            </div>
+            <div class="text-xs text-slate-400 whitespace-nowrap">
+              {{ index }} / {{ total }}
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
+            <div class="text-slate-200 leading-relaxed">
+              {{ scenario.body }}
+            </div>
+
+            <div class="mt-4">
+              <span class="text-xs text-slate-400">Link preview:</span>
+              <div class="mt-2 inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm">
+                <span class="text-slate-300">{{ scenario.link_text }}</span>
+                <span class="text-slate-500">•</span>
+                <span class="text-slate-400 break-all">{{ scenario.link_url }}</span>
+              </div>
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'learning:phish_answer' %}" class="mt-6 flex flex-col sm:flex-row gap-3"
+                data-fullscreen-loader="Жауап тексеру">
+            {% csrf_token %}
+            <button name="answer" value="safe"
+                    class="flex-1 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 hover:bg-emerald-500/15 transition">
+              ✅ Қауіпсіз
+            </button>
+            <button name="answer" value="phish"
+                    class="flex-1 rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 hover:bg-rose-500/15 transition">
+              ⚠️ Фишинг
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/20 p-5">
+          <div class="text-sm text-slate-400">Ереже</div>
+          <div class="mt-2 text-sm text-slate-300">
+            Доменді, қысым жасауды, HTTPS бар-жоғын, “шұғыл” талаптарды тексер.
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/20 p-5">
+          <div class="text-sm text-slate-400">Ұпай</div>
+          <div class="mt-2 text-sm text-slate-300">
+            Әр дұрыс жауап: <span class="text-slate-100 font-medium">+10 XP</span><br/>
+            Мінсіз раунд: <span class="text-slate-100 font-medium">+20 XP bonus</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+  {% endif %}
+</div>
+{% endblock %}

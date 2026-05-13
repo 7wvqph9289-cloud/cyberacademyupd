@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}URL Inspector — CyberAcademy{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <div class="text-sm text-slate-400">
+        <a href="{% url 'learning:home' %}" class="hover:text-slate-200">Басты бет</a>
+        <span class="mx-2">/</span>
+        <a href="{% url 'learning:games_hub' %}" class="hover:text-slate-200">Ойындар</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-300">URL Inspector</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-semibold">URL Inspector</h1>
+      <p class="mt-2 text-slate-300 max-w-3xl">
+        Сілтеме қауіпсіз бе? Доменге, HTTPS-ке, “алдау” белгілеріне қара.
+      </p>
+    </div>
+
+    <form method="post" action="{% url 'learning:url_reset' %}" data-fullscreen-loader="Қайта бастау">
+      {% csrf_token %}
+      <button class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900 transition">
+        Қайта бастау
+      </button>
+    </form>
+  </div>
+
+  {% if finished %}
+    <div class="rounded-3xl border border-slate-800 bg-slate-900/20 p-6">
+      <div class="text-xl font-semibold">Нәтиже</div>
+      <div class="mt-2 text-slate-300">
+        Дұрыс: <span class="font-semibold text-cyan-300">{{ correct }}</span> /
+        {{ total }} • Қате: <span class="font-semibold text-rose-300">{{ wrong }}</span>
+      </div>
+      <div class="mt-5 flex gap-3">
+        <a href="{% url 'learning:games_hub' %}" class="rounded-xl bg-white/10 px-4 py-2 hover:bg-white/15 transition">
+          Ойындарға қайту
+        </a>
+        <form method="post" action="{% url 'learning:url_reset' %}">
+          {% csrf_token %}
+          <button class="rounded-xl border border-slate-800 px-4 py-2 hover:bg-slate-900 transition">
+            Қайта ойнау
+          </button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <section class="lg:col-span-8 rounded-3xl border border-slate-800 bg-slate-900/20 overflow-hidden">
+        <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+          <div class="text-sm text-slate-400">Сұрақ {{ index }} / {{ total }}</div>
+          <div class="text-xs rounded-full border border-slate-800 bg-slate-950/40 px-3 py-1 text-slate-300">
+            URL талдау
+          </div>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/40 p-4 font-mono text-sm text-slate-100 break-all">
+            {{ scenario.url }}
+          </div>
+
+          {% if last %}
+            <div class="rounded-2xl border {% if last.is_correct %}border-emerald-500/20 bg-emerald-500/10 text-emerald-200{% else %}border-rose-500/20 bg-rose-500/10 text-rose-200{% endif %} px-4 py-3 text-sm">
+              {% if last.is_correct %}✅ Дұрыс!{% else %}❌ Қате!{% endif %}
+              <div class="mt-2 text-slate-200/90">{{ last.explanation }}</div>
+              {% if last.tip %}
+                <div class="mt-2 text-xs text-slate-200/80">Кеңес: {{ last.tip }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <form method="post" action="{% url 'learning:url_answer' %}" class="grid grid-cols-1 sm:grid-cols-2 gap-3" data-fullscreen-loader="Күтіңіз…">
+            {% csrf_token %}
+            <button name="answer" value="safe"
+                    class="rounded-2xl border border-slate-800 bg-slate-950/30 px-4 py-4 hover:bg-slate-900 transition active:scale-[0.99]">
+              ✅ Қауіпсіз
+            </button>
+
+            <button name="answer" value="suspicious"
+                    class="rounded-2xl border border-slate-800 bg-slate-950/30 px-4 py-4 hover:bg-slate-900 transition active:scale-[0.99]">
+              ⚠️ Күмәнді
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-4 space-y-6">
+        <div class="rounded-3xl border border-slate-800 bg-slate-900/20 p-5">
+          <div class="text-sm text-slate-400">Нені тексереміз?</div>
+          <ul class="mt-2 text-sm text-slate-300 list-disc pl-5 space-y-1">
+            <li>Нақты домен (соңғы бөлік)</li>
+            <li>HTTPS бар ма?</li>
+            <li>@ немесе тым ұзын subdomain бар ма?</li>
+            <li>Short-link (bit.ly) болса сақ бол</li>
+            <li>Ұқсас әріптер (l/I, o/0)</li>
+          </ul>
+        </div>
+
+        <div class="rounded-3xl border border-slate-800 bg-slate-900/20 p-5">
+          <div class="text-sm text-slate-400">XP</div>
+          <div class="mt-2 text-sm text-slate-300">
+            Дұрыс жауапқа XP беріледі (finish кезінде бір рет есептеледі).
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

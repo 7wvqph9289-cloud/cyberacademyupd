@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru" class="h-full">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}CyberAcademy{% endblock %}</title>
+
+  <!-- Tailwind CDN (dev). Prod: npm build -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Global JS -->
+  <script defer src="/static/app.js"></script>
+</head>
+
+<body class="min-h-full bg-slate-950 text-slate-100">
+  {% include "partials/_navbar.html" %}
+
+  <main class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
+
+    {% if messages %}
+      <div class="space-y-3 mb-6">
+        {% for message in messages %}
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-sm flex items-start gap-3">
+            <div class="mt-0.5 h-5 w-5 rounded-lg border border-slate-800 bg-slate-900/60 grid place-items-center">
+              {% if "success" in message.tags %}
+                <span class="text-emerald-300">✓</span>
+              {% elif "error" in message.tags %}
+                <span class="text-rose-300">!</span>
+              {% elif "warning" in message.tags %}
+                <span class="text-amber-300">!</span>
+              {% else %}
+                <span class="text-cyan-300">i</span>
+              {% endif %}
+            </div>
+
+            <div class="min-w-0">
+              <div class="text-slate-200">{{ message }}</div>
+              {% if message.tags %}
+                <div class="text-xs text-slate-500 mt-1">
+                  {{ message.tags|upper }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+</body>
+</html>

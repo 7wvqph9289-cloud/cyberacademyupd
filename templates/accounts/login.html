@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}Кіру — CyberAcademy{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/25 p-6 relative overflow-hidden">
+    <div class="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-gradient-to-br from-cyan-400/20 to-violet-500/20 blur-3xl"></div>
+
+    <div class="flex items-center gap-3">
+      <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-500 grid place-items-center shadow-sm shadow-cyan-500/20">
+        <svg viewBox="0 0 24 24" class="h-6 w-6 text-white" fill="none" aria-hidden="true">
+          <path d="M12 2l7 4v6c0 5-3 9-7 10C8 21 5 17 5 12V6l7-4z"
+                stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M9.5 12.2V10.9a2.5 2.5 0 015 0v1.3"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M9 12.2h6v4.3a1.2 1.2 0 01-1.2 1.2H10.2A1.2 1.2 0 019 16.5v-4.3z"
+                stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="text-xl font-semibold">Кіру</div>
+        <div class="text-sm text-slate-400">Аккаунтқа кіріп, прогресті сақтаңыз</div>
+      </div>
+    </div>
+
+    <form id="authForm" method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+
+      {# next параметрін жоғалтпау үшін #}
+      {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+      {% endif %}
+
+      <div>
+        <label class="text-sm text-slate-300">Логин</label>
+        <div class="mt-2">{{ form.username }}</div>
+        {% if form.username.errors %}
+          <div class="mt-2 text-sm text-rose-300">{{ form.username.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="text-sm text-slate-300">Құпиясөз</label>
+        <div class="mt-2">{{ form.password }}</div>
+        {% if form.password.errors %}
+          <div class="mt-2 text-sm text-rose-300">{{ form.password.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <button id="submitBtn" type="submit"
+              class="w-full rounded-xl bg-cyan-500/20 border border-cyan-500/30 px-4 py-3 hover:bg-cyan-500/25 transition
+                     active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed">
+        <span id="btnText">Кіру</span>
+      </button>
+
+      <div class="text-sm text-slate-400 text-center">
+        Аккаунт жоқ па?
+        <a href="{% url 'accounts:signup' %}" class="text-slate-200 hover:text-white">Тіркелу</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Fullscreen Loader -->
+<div id="fullscreenLoader" class="fixed inset-0 z-50 hidden">
+  <!-- Backdrop with blur -->
+  <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-xl"></div>
+  
+  <!-- Animated gradient orbs -->
+  <div class="absolute inset-0 overflow-hidden">
+    <div class="absolute -top-1/2 -left-1/2 h-[200%] w-[200%] animate-slow-spin">
+      <div class="absolute top-1/3 left-1/3 h-64 w-64 rounded-full bg-gradient-to-r from-cyan-400/30 to-violet-500/30 blur-3xl animate-pulse-slow"></div>
+      <div class="absolute bottom-1/3 right-1/3 h-96 w-96 rounded-full bg-gradient-to-r from-violet-400/20 to-fuchsia-500/20 blur-3xl animate-pulse-slower"></div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="relative h-full flex flex-col items-center justify-center text-center px-4">
+    <!-- Cyber shield animation -->
+    <div class="relative mb-8">
+      <div class="h-32 w-32 rounded-3xl bg-gradient-to-br from-cyan-400 to-violet-500 p-[3px] animate-rotate-3d">
+        <div class="h-full w-full rounded-3xl bg-slate-950 flex items-center justify-center">
+          <svg viewBox="0 0 24 24" class="h-16 w-16 text-white animate-pulse-glow" fill="none">
+            <path d="M12 2l7 4v6c0 5-3 9-7 10C8 21 5 17 5 12V6l7-4z"
+                  stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.5 12.2V10.9a2.5 2.5 0 015 0v1.3"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M9 12.2h6v4.3a1.2 1.2 0 01-1.2 1.2H10.2A1.2 1.2 0 019 16.5v-4.3z"
+                  stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      
+      <!-- Orbiting rings -->
+      <div class="absolute inset-0 animate-spin-slow">
+        <div class="absolute top-0 left-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2">
+          <div class="h-full w-full rounded-full border border-cyan-500/30 border-t-cyan-400"></div>
+        </div>
+      </div>
+      <div class="absolute inset-0 animate-spin-reverse">
+        <div class="absolute bottom-0 right-1/2 h-48 w-48 translate-x-1/2 translate-y-1/2">
+          <div class="h-full w-full rounded-full border border-violet-500/30 border-b-violet-400"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading text with morphing animation -->
+    <h2 class="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-violet-400 to-fuchsia-400 bg-clip-text text-transparent animate-gradient-x mb-4">
+      Құпия деректер жүктелуде
+    </h2>
+    
+    <!-- Animated dots -->
+    <div class="flex gap-2 justify-center mb-6">
+      <div class="h-3 w-3 rounded-full bg-cyan-400 animate-bounce-delay-1"></div>
+      <div class="h-3 w-3 rounded-full bg-violet-400 animate-bounce-delay-2"></div>
+      <div class="h-3 w-3 rounded-full bg-fuchsia-400 animate-bounce-delay-3"></div>
+    </div>
+
+    <!-- Cyber security status -->
+    <div class="flex items-center gap-3 text-slate-400 text-sm">
+      <svg class="h-4 w-4 animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M12 2v4M12 22v-4M4 12H2M22 12h-2M19.07 4.93l-2.83 2.83M6.9 17.1l-2.82 2.82M17.1 6.9l2.82-2.82M4.93 19.07l2.83-2.83" 
+              stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="animate-pulse">Қауіпсіз байланыс орнатылуда...</span>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes slow-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes reverse-spin {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes pulse-slower {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes rotate-3d {
+  0% { transform: rotateX(0deg) rotateY(0deg); }
+  50% { transform: rotateX(10deg) rotateY(10deg); }
+  100% { transform: rotateX(0deg) rotateY(0deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.5)); }
+  50% { filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.8)); }
+}
+
+@keyframes gradient-x {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes bounce-delay {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-slow-spin {
+  animation: slow-spin 20s linear infinite;
+}
+
+.animate-spin-slow {
+  animation: slow-spin 8s linear infinite;
+}
+
+.animate-spin-reverse {
+  animation: reverse-spin 12s linear infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s ease-in-out infinite;
+}
+
+.animate-pulse-slower {
+  animation: pulse-slower 6s ease-in-out infinite;
+}
+
+.animate-rotate-3d {
+  animation: rotate-3d 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.animate-gradient-x {
+  background-size: 200% 200%;
+  animation: gradient-x 5s ease infinite;
+}
+
+.animate-bounce-delay-1 {
+  animation: bounce-delay 1.5s ease infinite;
+}
+
+.animate-bounce-delay-2 {
+  animation: bounce-delay 1.5s ease 0.2s infinite;
+}
+
+.animate-bounce-delay-3 {
+  animation: bounce-delay 1.5s ease 0.4s infinite;
+}
+</style>
+
+<script>
+(function () {
+  const form = document.getElementById("authForm");
+  const btn = document.getElementById("submitBtn");
+  const loader = document.getElementById("fullscreenLoader");
+
+  if (!form || !btn || !loader) return;
+
+  form.addEventListener("submit", function (e) {
+    // Форманың дұрыстығын тексеру
+    const username = form.querySelector('[name="username"]')?.value;
+    const password = form.querySelector('[name="password"]')?.value;
+    
+    if (!username || !password) {
+      e.preventDefault();
+      alert('Логин және құпиясөзді толтырыңыз');
+      return;
+    }
+
+    // Кнопканы disable ету
+    btn.disabled = true;
+    
+    // Лоадерды көрсету
+    loader.classList.remove("hidden");
+    
+    // Скроллды бұғаттау
+    document.body.style.overflow = 'hidden';
+    
+    // Егер форма 5 секундтан артық жүктелсе, лоадерды жасыру
+    setTimeout(() => {
+      if (!loader.classList.contains('hidden')) {
+        loader.classList.add("hidden");
+        document.body.style.overflow = '';
+        btn.disabled = false;
+      }
+    }, 10000);
+  });
+
+  // Егер бэкендтен қате қайтса, лоадерды жасыру
+  window.addEventListener('pageshow', function(event) {
+    if (event.persisted) {
+      loader.classList.add("hidden");
+      document.body.style.overflow = '';
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

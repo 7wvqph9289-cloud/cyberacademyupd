@@ -1,0 +1,590 @@
+{% extends "base.html" %}
+{% block title %}Жеке кабинет — CyberAcademy{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-2">
+      <div class="text-sm text-slate-400">
+        <a href="{% url 'learning:home' %}" class="hover:text-slate-200">Басты бет</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-300">Жеке кабинет</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-semibold leading-tight">Жеке кабинет</h1>
+      <p class="text-slate-300 max-w-3xl">
+        Прогрессіңіз, XP, деңгей және бейдждер осы жерде.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'learning:course_list' %}"
+         class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900">
+        Курстарды көру
+      </a>
+      <a href="{% url 'accounts:logout' %}"
+         class="rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/15">
+        Шығу
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Main -->
+    <div class="lg:col-span-8 space-y-6">
+
+      <!-- Stats cards -->
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/25 p-5">
+          <div class="text-sm text-slate-400">Деңгей</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <div class="text-3xl font-semibold">Lv {{ stats.level }}</div>
+            <div class="text-sm text-slate-400">{{ stats.xp }} XP</div>
+          </div>
+
+          {% if progress_to_next_percent is not None %}
+            <div class="mt-4">
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>Келесі деңгейге</span>
+                <span>{{ progress_to_next_percent }}%</span>
+              </div>
+              <div class="mt-2 h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="nextLevelBar"
+                     data-progress="{{ progress_to_next_percent }}"
+                     class="h-full w-0 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+              </div>
+              <div class="mt-2 text-xs text-slate-500">
+                Келесі деңгей үшін: {{ next_level_xp }} XP
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/25 p-5">
+          <div class="text-sm text-slate-400">Стрик</div>
+          <div class="mt-2 text-3xl font-semibold">{{ stats.streak_days }} күн</div>
+          <div class="mt-2 text-sm text-slate-400">
+            {% if stats.last_activity_date %}
+              Соңғы белсенділік: {{ stats.last_activity_date }}
+            {% else %}
+              Әлі белсенділік жоқ
+            {% endif %}
+          </div>
+
+          <div class="mt-4 rounded-2xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
+            Кеңес: күн сайын 1 сабақ + 1 квиз = тұрақты XP өсімі.
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/20 overflow-hidden">
+        <div class="p-5 border-b border-slate-800">
+          <h2 class="text-lg font-semibold">Соңғы әрекеттер</h2>
+        </div>
+        <div class="p-5">
+          <div class="space-y-4">
+            {% for activity in recent_activities %}
+              <div class="flex items-center gap-4">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-500/20 flex items-center justify-center">
+                  {% if activity.type == 'quiz' %}
+                    <svg class="h-5 w-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-width="1.5"/>
+                    </svg>
+                  {% else %}
+                    <svg class="h-5 w-5 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="1.5"/>
+                    </svg>
+                  {% endif %}
+                </div>
+                <div class="flex-1">
+                  <div class="text-sm font-medium">{{ activity.title }}</div>
+                  <div class="text-xs text-slate-500">{{ activity.time }}</div>
+                </div>
+                <div class="text-sm text-emerald-400">+{{ activity.xp }} XP</div>
+              </div>
+            {% empty %}
+              <div class="text-center text-slate-500 py-4">Әлі әрекет жоқ</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/20 overflow-hidden">
+        <div class="p-5 border-b border-slate-800">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-semibold">Бейдждер</h2>
+              <p class="text-sm text-slate-400">Жетістіктеріңіз автоматты түрде беріледі.</p>
+            </div>
+            <div class="text-sm text-slate-400">
+              Барлығы: {{ badges|length }}
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5">
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {% for ub in badges %}
+              <div class="rounded-2xl border border-slate-800 bg-slate-950/40 p-5 hover:border-cyan-500/30 transition group">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-xs text-slate-400">Бейдж</div>
+                    <div class="mt-1 font-semibold text-slate-100 line-clamp-1 group-hover:text-cyan-400 transition">
+                      {{ ub.badge.title }}
+                    </div>
+                    <div class="mt-1 text-sm text-slate-400 line-clamp-2">
+                      {{ ub.badge.description }}
+                    </div>
+                  </div>
+                  <div class="h-10 w-10 rounded-2xl border border-slate-800 bg-gradient-to-br from-cyan-400/20 to-violet-500/20 group-hover:scale-110 transition"></div>
+                </div>
+
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-500">
+                  <span>{{ ub.awarded_at|date:"Y-m-d" }}</span>
+                  <span class="px-2 py-1 rounded-full bg-cyan-500/10 text-cyan-400">{{ ub.badge.xp_threshold }} XP+</span>
+                </div>
+              </div>
+            {% empty %}
+              <div class="sm:col-span-2 xl:col-span-3 rounded-2xl border border-slate-800 bg-slate-950/30 p-8 text-center">
+                <div class="text-slate-200 font-semibold">Бейдж әлі жоқ</div>
+                <div class="text-slate-400 text-sm mt-2">
+                  Квиз тапсырып XP жинасаңыз, бейдждер өздігінен ашылады.
+                </div>
+                <a href="{% url 'learning:course_list' %}"
+                   class="mt-4 inline-flex rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/15">
+                  Курстарды көру
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="lg:col-span-4 space-y-6">
+      <!-- Profile Card with Avatar -->
+      <div class="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900/50 to-slate-900/25 p-6 relative overflow-hidden">
+        <!-- Background decoration -->
+        <div class="absolute -top-20 -right-20 h-40 w-40 rounded-full bg-gradient-to-br from-cyan-400/10 to-violet-500/10 blur-3xl"></div>
+        
+        <div class="relative">
+          <div class="flex items-center gap-4">
+            <!-- Avatar with upload button -->
+            <div class="relative group">
+              <div class="h-20 w-20 rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-500 p-[2px]">
+                <div class="h-full w-full rounded-2xl bg-slate-900 flex items-center justify-center overflow-hidden">
+                  {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" alt="{{ user.get_username }}" class="h-full w-full object-cover">
+                  {% else %}
+                    <span class="text-2xl font-bold text-white">{{ user.get_username|first|upper }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              
+              <!-- Upload button (hover) -->
+              <button class="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-cyan-500 border-2 border-slate-900 flex items-center justify-center opacity-0 group-hover:opacity-100 transition hover:bg-cyan-400" onclick="document.getElementById('avatarInput').click()">
+                <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M3 9h18v10a2 2 0 01-2 2H5a2 2 0 01-2-2V9zm0 0V7a2 2 0 012-2h4l2-2h6l2 2h4a2 2 0 012 2v2" stroke-width="2"/>
+                  <circle cx="12" cy="13" r="3" stroke-width="2"/>
+                </svg>
+              </button>
+              
+              <!-- Hidden file input -->
+              <input type="file" id="avatarInput" class="hidden" accept="image/*" onchange="uploadAvatar(this)">
+            </div>
+            
+            <div class="flex-1 min-w-0">
+              <div class="text-sm text-slate-400">Профиль</div>
+              <div class="text-lg font-semibold text-slate-100 truncate">
+                {{ user.get_username }}
+              </div>
+              <div class="text-xs text-slate-500 flex items-center gap-1 mt-1">
+                <svg class="h-3 w-3 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="12" r="8"/>
+                </svg>
+                Онлайн
+              </div>
+            </div>
+          </div>
+          
+          <!-- Stats badges -->
+          <div class="grid grid-cols-3 gap-2 mt-6">
+            <div class="text-center p-2 rounded-xl bg-slate-800/50">
+              <div class="text-xs text-slate-400">Курстар</div>
+              <div class="text-sm font-semibold text-cyan-400">{{ total_courses }}</div>
+            </div>
+            <div class="text-center p-2 rounded-xl bg-slate-800/50">
+              <div class="text-xs text-slate-400">Квиздер</div>
+              <div class="text-sm font-semibold text-violet-400">{{ total_quizzes }}</div>
+            </div>
+            <div class="text-center p-2 rounded-xl bg-slate-800/50">
+              <div class="text-xs text-slate-400">Уақыт</div>
+              <div class="text-sm font-semibold text-fuchsia-400">{{ total_hours }} сағ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/25 p-5">
+        <div class="text-sm text-slate-400 mb-3">Жылдам әрекеттер</div>
+        <div class="grid gap-2">
+          <a href="{% url 'learning:leaderboard' %}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-800/50 transition">
+            <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-amber-400/20 to-orange-500/20 flex items-center justify-center">
+              <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 2L2 7v10l10 5 10-5V7l-10-5zM2 7l10 5 10-5M12 22V12" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-medium">Көшбасшылар</div>
+              <div class="text-xs text-slate-400">Өзіңізді салыстырыңыз</div>
+            </div>
+          </a>
+
+          <a href="{% url 'learning:course_list' %}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-800/50 transition">
+            <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-cyan-400/20 to-blue-500/20 flex items-center justify-center">
+              <svg class="h-4 w-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-medium">Курстар</div>
+              <div class="text-xs text-slate-400">Оқуды жалғастыру</div>
+            </div>
+          </a>
+
+          <a href="#" onclick="showSettings()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-800/50 transition">
+            <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-slate-400/20 to-slate-600/20 flex items-center justify-center">
+              <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke-width="1.5"/>
+                <path d="M19.4 15a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H5.78a1.65 1.65 0 00-1.51 1 1.65 1.65 0 00.33 1.82L12 22l7.4-7zM12 2v3" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-medium">Параметрлер</div>
+              <div class="text-xs text-slate-400">Профильді өзгерту</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Weekly Progress -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/20 p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-sm text-slate-400">Апталық прогресс</div>
+          <div class="text-xs text-cyan-400">{{ weekly_progress }}%</div>
+        </div>
+        <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-cyan-400 to-violet-500" style="width: {{ weekly_progress }}%"></div>
+        </div>
+        <div class="flex justify-between mt-2 text-xs text-slate-600">
+          <span>Дс</span>
+          <span>Сс</span>
+          <span>Ср</span>
+          <span>Бс</span>
+          <span>Жм</span>
+          <span>Сб</span>
+          <span>Жс</span>
+        </div>
+      </div>
+
+      <!-- Achievement stats -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/20 p-5">
+        <div class="flex items-center justify-between">
+          <div class="text-sm text-slate-400">Келесі бейдж</div>
+          <div class="text-xs text-emerald-400">{{ next_badge_progress }}%</div>
+        </div>
+        <div class="mt-2 flex items-center gap-3">
+          <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-amber-400/20 to-orange-500/20 flex items-center justify-center">
+            <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="8" r="4" stroke-width="1.5"/>
+              <path d="M5.5 20v-2a6.5 6.5 0 0113 0v2" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <div class="text-sm font-medium">{{ next_badge_title }}</div>
+            <div class="text-xs text-slate-500">{{ next_badge_xp }} XP қажет</div>
+          </div>
+        </div>
+        <div class="mt-3 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500" style="width: {{ next_badge_progress }}%"></div>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="hideSettings()"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-4">
+    <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+      <h3 class="text-lg font-semibold mb-4">Профиль параметрлері</h3>
+      
+      <form id="profileForm" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="space-y-4">
+          <div>
+            <label class="text-sm text-slate-300">Аты-жөні</label>
+            <input type="text" name="full_name" value="{{ user.get_full_name }}" class="mt-2 w-full rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3">
+          </div>
+          
+          <div>
+            <label class="text-sm text-slate-300">Email</label>
+            <input type="email" name="email" value="{{ user.email }}" class="mt-2 w-full rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3">
+          </div>
+          
+          <div>
+            <label class="text-sm text-slate-300">Туған күн</label>
+            <input type="date" name="birth_date" value="{{ user.profile.birth_date|date:'Y-m-d' }}" class="mt-2 w-full rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3">
+          </div>
+        </div>
+        
+        <div class="flex gap-3 mt-6">
+          <button type="button" onclick="hideSettings()" class="flex-1 rounded-xl border border-slate-800 px-4 py-3 hover:bg-slate-800/50">
+            Бас тарту
+          </button>
+          <button type="submit" class="flex-1 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-500 px-4 py-3 text-white hover:opacity-90">
+            Сақтау
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Progress bar animation */
+@keyframes progress-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+#nextLevelBar {
+  transition: width 0.5s ease;
+  animation: progress-pulse 2s ease-in-out infinite;
+}
+
+/* Avatar hover effects */
+.group:hover .group-hover\:opacity-100 {
+  opacity: 1;
+}
+
+.group:hover .group-hover\:scale-110 {
+  transform: scale(1.1);
+}
+
+/* Modal transitions */
+#settingsModal {
+  transition: opacity 0.2s ease;
+}
+
+#settingsModal.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Card hover effects */
+.hover\:border-cyan-500\/30:hover {
+  border-color: rgba(6, 182, 212, 0.3);
+}
+
+/* Quick actions hover */
+.hover\:bg-slate-800\/50:hover {
+  background-color: rgba(30, 41, 59, 0.5);
+}
+
+/* Gradient animations */
+.bg-gradient-to-r {
+  background-size: 200% 200%;
+}
+
+/* Custom scrollbar for modal */
+#settingsModal .rounded-2xl {
+  max-height: 90vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.3) rgba(30, 41, 59, 0.5);
+}
+
+#settingsModal .rounded-2xl::-webkit-scrollbar {
+  width: 6px;
+}
+
+#settingsModal .rounded-2xl::-webkit-scrollbar-track {
+  background: rgba(30, 41, 59, 0.5);
+  border-radius: 3px;
+}
+
+#settingsModal .rounded-2xl::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.3);
+  border-radius: 3px;
+}
+
+#settingsModal .rounded-2xl::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.5);
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  .grid-cols-3 {
+    gap: 0.5rem;
+  }
+  
+  .text-3xl {
+    font-size: 1.5rem;
+  }
+  
+  .p-6 {
+    padding: 1rem;
+  }
+}
+
+/* Loading state for avatar upload */
+.avatar-uploading {
+  position: relative;
+  pointer-events: none;
+}
+
+.avatar-uploading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>
+
+<script>
+// Progress bar
+(function () {
+  const el = document.getElementById("nextLevelBar");
+  if (!el) return;
+  const p = Number(el.dataset.progress || 0);
+  const clamped = Math.max(0, Math.min(100, p));
+  el.style.width = clamped + "%";
+})();
+
+// Avatar upload
+function uploadAvatar(input) {
+  if (input.files && input.files[0]) {
+    // Check file size (max 5MB)
+    if (input.files[0].size > 5 * 1024 * 1024) {
+      alert('Файл өлшемі 5MB-ден аспауы керек');
+      return;
+    }
+    
+    // Check file type
+    if (!input.files[0].type.startsWith('image/')) {
+      alert('Тек сурет файлдарын жүктеуге болады');
+      return;
+    }
+    
+    const formData = new FormData();
+    formData.append('avatar', input.files[0]);
+    
+    // Show loading state
+    const avatarContainer = input.closest('.relative');
+    if (avatarContainer) {
+      avatarContainer.classList.add('avatar-uploading');
+    }
+    
+    fetch('/accounts/upload-avatar/', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        location.reload();
+      } else {
+        alert('Қате: ' + (data.error || 'Суретті жүктеу мүмкін болмады'));
+      }
+    })
+    .catch(error => {
+      alert('Қате орын алды');
+      console.error(error);
+    })
+    .finally(() => {
+      if (avatarContainer) {
+        avatarContainer.classList.remove('avatar-uploading');
+      }
+    });
+  }
+}
+
+// Settings modal
+function showSettings() {
+  const modal = document.getElementById('settingsModal');
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  
+  // Focus trap
+  modal.querySelector('input')?.focus();
+}
+
+function hideSettings() {
+  const modal = document.getElementById('settingsModal');
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    hideSettings();
+  }
+});
+
+// Profile form submission
+document.getElementById('profileForm')?.addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(this);
+  
+  fetch('/accounts/update-profile/', {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-CSRFToken': '{{ csrf_token }}'
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      hideSettings();
+      location.reload();
+    } else {
+      alert('Қате: ' + (data.error || 'Профильді жаңарту мүмкін болмады'));
+    }
+  })
+  .catch(error => {
+    alert('Қате орын алды');
+    console.error(error);
+  });
+});
+
+// Click outside to close modal
+document.querySelector('#settingsModal .absolute:first-child')?.addEventListener('click', hideSettings);
+
+// Stop propagation for modal content
+document.querySelector('#settingsModal .relative')?.addEventListener('click', function(e) {
+  e.stopPropagation();
+});
+</script>
+{% endblock %}

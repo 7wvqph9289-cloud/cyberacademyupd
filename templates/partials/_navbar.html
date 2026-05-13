@@ -1,0 +1,187 @@
+{% load static %}
+
+<nav class="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="flex h-16 items-center justify-between">
+
+      <!-- Brand -->
+      <a href="{% url 'learning:home' %}" class="flex items-center gap-3 group">
+        <div class="h-9 w-9 rounded-xl overflow-hidden border border-slate-800 bg-slate-950/40 shadow-sm shadow-cyan-500/20">
+          <img
+            src="{% static 'img/logo.png' %}"
+            alt="CyberAcademy logo"
+            class="h-full w-full object-cover"
+            loading="lazy"
+            onerror="this.style.display='none'; this.parentElement.classList.add('grid','place-items-center'); this.parentElement.innerHTML='<span class=&quot;text-white font-bold text-xs&quot;>CA</span>';"
+          />
+        </div>
+
+        <div class="leading-tight">
+          <div class="font-semibold text-slate-100 group-hover:text-white">CyberAcademy</div>
+          <div class="text-xs text-slate-400">Үйрен • Ойна • Деңгейіңді көтер</div>
+        </div>
+      </a>
+
+      <!-- Desktop nav -->
+      <div class="hidden md:flex items-center gap-6 text-sm">
+
+        {# Курстар #}
+        <a class="text-slate-300 hover:text-white transition
+                  {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' or request.resolver_match.url_name == 'lesson_detail' or request.resolver_match.url_name == 'quiz_take' %}
+                    text-white
+                  {% endif %}"
+           href="{% url 'learning:course_list' %}">
+          Курстар
+        </a>
+
+        {# Лидерборд #}
+        <a class="text-slate-300 hover:text-white transition
+                  {% if request.resolver_match.url_name == 'leaderboard' %} text-white {% endif %}"
+           href="{% url 'learning:leaderboard' %}">
+          Көшбасшылар кестесі
+        </a>
+
+        {# ✅ Games Hub #}
+        <a class="text-slate-300 hover:text-white transition
+                  {% if request.resolver_match.url_name == 'games_hub' or request.resolver_match.url_name == 'phish_hunt' or request.resolver_match.url_name == 'password_forge' %}
+                    text-white
+                  {% endif %}"
+           href="{% url 'learning:games_hub' %}">
+          Ойындар
+        </a>
+        <a class="text-slate-300 hover:text-white transition"
+   href="{% url 'learning:cyber_3d' %}">
+  3D
+</a>
+
+
+        <div class="h-6 w-px bg-slate-800"></div>
+
+        {% if user.is_authenticated %}
+          {# XP pill (optional) #}
+          {% if user.stats %}
+            <div class="hidden lg:flex items-center gap-2 rounded-full border border-slate-800 bg-slate-950/40 px-3 py-1 text-xs text-slate-200">
+              <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+              <span>{{ user.stats.xp }} XP</span>
+              <span class="text-slate-400">•</span>
+              <span class="text-slate-300">Lv {{ user.stats.level }}</span>
+            </div>
+          {% endif %}
+
+          <a class="text-slate-300 hover:text-white transition
+                    {% if request.resolver_match.url_name == 'profile' %} text-white {% endif %}"
+             href="{% url 'accounts:profile' %}">
+            Жеке кабинет
+          </a>
+
+          <!-- Logout MUST be POST -->
+          <form method="post" action="{% url 'accounts:logout' %}" class="inline" data-fullscreen-loader="Шығу">
+            {% csrf_token %}
+            <button type="submit"
+                    class="rounded-xl border border-slate-800 px-3 py-2 text-slate-200 hover:bg-slate-900 transition active:scale-[0.99]">
+              Шығу
+            </button>
+          </form>
+
+        {% else %}
+          <a class="rounded-xl bg-white/10 px-3 py-2 hover:bg-white/15 transition active:scale-[0.99]"
+             href="{% url 'accounts:login' %}">
+            Кіру
+          </a>
+
+          <a class="rounded-xl border border-slate-800 px-3 py-2 hover:bg-slate-900 transition active:scale-[0.99]"
+             href="{% url 'accounts:signup' %}">
+            Тіркелу
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- Mobile button -->
+      <button class="md:hidden rounded-xl border border-slate-800 px-3 py-2 hover:bg-slate-900 transition active:scale-[0.99]"
+              onclick="toggleMobileMenu()">
+        <span class="text-sm text-slate-200">Мәзір</span>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="md:hidden hidden pb-4">
+      <div class="mt-3 space-y-2 text-sm">
+
+        <a class="block rounded-xl px-3 py-2 hover:bg-slate-900 transition"
+           href="{% url 'learning:course_list' %}"
+           onclick="toggleMobileMenu()">
+          Курстар
+        </a>
+
+        <a class="block rounded-xl px-3 py-2 hover:bg-slate-900 transition"
+           href="{% url 'learning:leaderboard' %}"
+           onclick="toggleMobileMenu()">
+          Көшбасшылар кестесі
+        </a>
+
+        <a class="block rounded-xl px-3 py-2 hover:bg-slate-900 transition"
+           href="{% url 'learning:games_hub' %}"
+           onclick="toggleMobileMenu()">
+          Ойындар
+        </a>
+
+        <div class="my-2 h-px bg-slate-800"></div>
+
+        {% if user.is_authenticated %}
+          {% if user.stats %}
+            <div class="rounded-xl border border-slate-800 bg-slate-950/30 px-3 py-2 text-xs text-slate-200">
+              <div class="flex items-center justify-between">
+                <span>{{ user.stats.xp }} XP</span>
+                <span class="text-slate-300">Lv {{ user.stats.level }}</span>
+              </div>
+            </div>
+          {% endif %}
+
+          <a class="block rounded-xl px-3 py-2 hover:bg-slate-900 transition"
+             href="{% url 'accounts:profile' %}"
+             onclick="toggleMobileMenu()">
+            Жеке кабинет
+          </a>
+
+          <form method="post" action="{% url 'accounts:logout' %}" data-fullscreen-loader="Шығу">
+            {% csrf_token %}
+            <button type="submit"
+                    class="w-full text-left block rounded-xl px-3 py-2 hover:bg-slate-900 transition active:scale-[0.99]">
+              Шығу
+            </button>
+          </form>
+
+        {% else %}
+          <a class="block rounded-xl px-3 py-2 hover:bg-slate-900 transition"
+             href="{% url 'accounts:login' %}"
+             onclick="toggleMobileMenu()">
+            Кіру
+          </a>
+
+          <a class="block rounded-xl px-3 py-2 hover:bg-slate-900 transition"
+             href="{% url 'accounts:signup' %}"
+             onclick="toggleMobileMenu()">
+            Тіркелу
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</nav>
+
+<script>
+(function () {
+  // fallback: егер toggleMobileMenu жоқ болса, базалық жұмыс істесін
+  if (typeof window.toggleMobileMenu === "function") return;
+
+  window.toggleMobileMenu = function () {
+    const menu = document.getElementById("mobileMenu");
+    if (!menu) return;
+    const isHidden = menu.classList.contains("hidden");
+    menu.classList.toggle("hidden");
+    document.documentElement.classList.toggle("overflow-hidden", isHidden);
+    document.body.classList.toggle("overflow-hidden", isHidden);
+  };
+})();
+</script>

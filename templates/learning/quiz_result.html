@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% load learning_extras %}
+
+{% block title %}Нәтиже — {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- HERO -->
+  <section id="resultHero"
+           class="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/20 p-6 sm:p-8">
+    <div class="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gradient-to-br from-cyan-400/20 to-violet-500/20 blur-3xl"></div>
+    <div class="absolute -bottom-28 -left-28 h-72 w-72 rounded-full bg-gradient-to-br from-emerald-400/10 to-cyan-500/10 blur-3xl"></div>
+
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0">
+        <div class="text-sm text-slate-400">
+          <a href="{% url 'learning:course_detail' lesson.course.slug %}" class="hover:text-slate-200">
+            {{ lesson.course.title }}
+          </a>
+          <span class="mx-2">/</span>
+          <a href="{% url 'learning:lesson_detail' lesson.course.slug lesson.slug %}" class="hover:text-slate-200">
+            {{ lesson.title }}
+          </a>
+          <span class="mx-2">/</span>
+          <span class="text-slate-300">Нәтиже</span>
+        </div>
+
+        <h1 class="mt-2 text-2xl sm:text-3xl font-semibold leading-tight">
+          {{ quiz.title }}
+        </h1>
+
+        {% if attempt.is_passed %}
+          <p class="mt-2 text-slate-300">✅ Өттіңіз. Жақсы жұмыс!</p>
+        {% else %}
+          <p class="mt-2 text-slate-300">❌ Бұл жолы өтпеді. Қайта тапсырып көріңіз.</p>
+        {% endif %}
+      </div>
+
+      <div class="shrink-0">
+        <div class="rounded-3xl border border-slate-800 bg-slate-950/40 px-5 py-4 text-center">
+          <div class="text-xs text-slate-400">Ұпай</div>
+          <div class="mt-1 text-3xl font-semibold tabular-nums">{{ attempt.score_percent }}%</div>
+          <div class="mt-1 text-xs text-slate-500">Шек: {{ quiz.pass_score }}%</div>
+
+          {% if attempt.is_passed %}
+            <div class="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
+              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+              Passed
+            </div>
+          {% else %}
+            <div class="mt-3 inline-flex items-center gap-2 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 text-xs text-rose-200">
+              <span class="h-2 w-2 rounded-full bg-rose-400"></span>
+              Failed
+            </div>
+          {% endif %}
+
+          {% if attempt.is_passed and xp_awarded %}
+            <div class="mt-3 text-xs text-cyan-200">
+              +{{ quiz.xp_reward }} XP қосылды ✨
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Score bar -->
+    <div class="mt-6">
+      <div class="flex justify-between text-xs text-slate-500">
+        <span>Нәтиже</span>
+        <span class="tabular-nums">{{ attempt.score_percent }}%</span>
+      </div>
+      <div class="mt-2 h-2 rounded-full bg-slate-800 overflow-hidden">
+        <div id="scoreBar"
+             data-score="{{ attempt.score_percent }}"
+             class="h-full w-0 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="{% url 'learning:lesson_detail' lesson.course.slug lesson.slug %}"
+         class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900 transition active:scale-[0.99]">
+        Сабаққа қайту
+      </a>
+
+      {% if attempt.is_passed %}
+        <a href="{% url 'learning:course_detail' lesson.course.slug %}"
+           class="rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/15 transition active:scale-[0.99]">
+          Курсқа өту
+        </a>
+      {% else %}
+        <a href="{% url 'learning:quiz_take' lesson.course.slug lesson.slug %}"
+           class="rounded-xl bg-cyan-500/20 border border-cyan-500/30 px-4 py-2 text-sm hover:bg-cyan-500/25 transition active:scale-[0.99]">
+          Қайта тапсыру
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="pointer-events-none absolute inset-0 opacity-30">
+      <div class="absolute left-8 top-8 h-px w-40 bg-gradient-to-r from-cyan-400/0 via-cyan-400/60 to-cyan-400/0"></div>
+      <div class="absolute right-8 bottom-10 h-px w-56 bg-gradient-to-r from-violet-500/0 via-violet-500/50 to-violet-500/0"></div>
+    </div>
+  </section>
+
+
+  <!-- ANSWERS -->
+  <section class="rounded-3xl border border-slate-800 bg-slate-900/15 overflow-hidden">
+    <div class="p-5 border-b border-slate-800">
+      <h2 class="text-lg font-semibold">Жауаптар</h2>
+      <p class="text-sm text-slate-400 mt-1">
+        Дұрыс жауап — жасыл, қате — қызыл. Сен таңдаған жауап белгіленеді.
+      </p>
+    </div>
+
+    <div class="p-5 space-y-4">
+      {% for q in quiz.questions.all %}
+        {% with picked_id=attempt.answers|get_item:q.id %}
+        {% with correct_id=correct_map|get_item:q.id %}
+        <div class="rounded-3xl border border-slate-800 bg-slate-950/35 p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">Сұрақ {{ forloop.counter }}</div>
+              <div class="mt-1 font-semibold text-slate-100">{{ q.prompt }}</div>
+            </div>
+
+            {% if picked_id and correct_id and picked_id|stringformat:"s" == correct_id|stringformat:"s" %}
+              <div class="shrink-0 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
+                ✅ Дұрыс
+              </div>
+            {% else %}
+              <div class="shrink-0 inline-flex items-center gap-2 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 text-xs text-rose-200">
+                ❌ Қате
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="mt-4 grid gap-2">
+            {% for c in q.choices.all %}
+              <div class="
+                rounded-2xl border px-4 py-3 text-sm transition
+                {% if c.is_correct %}
+                  border-emerald-500/25 bg-emerald-500/10
+                {% else %}
+                  border-slate-800 bg-slate-950/20
+                {% endif %}
+                {% if picked_id|stringformat:'s' == c.id|stringformat:'s' %}
+                  ring-2 ring-cyan-400/30
+                {% endif %}
+              ">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="text-slate-200">{{ c.text }}</div>
+
+                  <div class="shrink-0 text-xs flex gap-2">
+                    {% if picked_id|stringformat:'s' == c.id|stringformat:'s' %}
+                      <span class="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-cyan-200">
+                        Сен таңдадың
+                      </span>
+                    {% endif %}
+                    {% if c.is_correct %}
+                      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-emerald-200">
+                        Дұрыс
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endwith %}
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+
+<style>
+  @keyframes popIn {
+    0% { transform: translateY(10px) scale(.98); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes glowPulse {
+    0%,100% { filter: drop-shadow(0 0 0 rgba(34,211,238,.0)); }
+    50% { filter: drop-shadow(0 0 18px rgba(34,211,238,.35)); }
+  }
+  @keyframes confettiFloat {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(160px) rotate(260deg); opacity: 0; }
+  }
+
+  .anim-pop { animation: popIn .45s ease-out both; }
+  .anim-glow { animation: glowPulse 1.4s ease-in-out infinite; }
+
+  .confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .confetti i{
+    position:absolute;
+    top: -12px;
+    width: 8px;
+    height: 14px;
+    border-radius: 3px;
+    opacity: 0;
+    animation: confettiFloat 1.2s ease-out forwards;
+  }
+</style>
+
+<script>
+(function() {
+  const bar = document.getElementById("scoreBar");
+  if (bar) {
+    const s = Number(bar.dataset.score || 0);
+    const clamped = Math.max(0, Math.min(100, s));
+    requestAnimationFrame(() => {
+      bar.style.transition = "width 900ms cubic-bezier(.2,.9,.2,1)";
+      bar.style.width = clamped + "%";
+    });
+  }
+
+  const hero = document.getElementById("resultHero");
+  if (hero) hero.classList.add("anim-pop");
+
+  {% if attempt.is_passed %}
+  if (hero) {
+    hero.classList.add("anim-glow");
+
+    const layer = document.createElement("div");
+    layer.className = "confetti";
+    hero.appendChild(layer);
+
+    const pieces = 18;
+    for (let i = 0; i < pieces; i++) {
+      const p = document.createElement("i");
+      const left = Math.random() * 100;
+      const delay = Math.random() * 0.35;
+      const duration = 0.9 + Math.random() * 0.7;
+
+      p.style.left = left + "%";
+      p.style.animationDelay = delay + "s";
+      p.style.animationDuration = duration + "s";
+
+      if (i % 3 === 0) p.style.background = "rgba(34,211,238,.9)";
+      else if (i % 3 === 1) p.style.background = "rgba(139,92,246,.9)";
+      else p.style.background = "rgba(16,185,129,.85)";
+
+      layer.appendChild(p);
+    }
+
+    setTimeout(() => layer.remove(), 2200);
+  }
+  {% endif %}
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+<footer class="border-t border-slate-800 bg-slate-950/60">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="text-sm text-slate-400">
+        © {% now "Y" %} CyberAcademy • Киберқауіпсіздік негіздерін оқыту
+      </div>
+      <div class="flex flex-wrap gap-3 text-sm">
+        <a href="{% url 'learning:course_list' %}" class="text-slate-400 hover:text-slate-200">Курстар</a>
+        <a href="{% url 'learning:leaderboard' %}" class="text-slate-400 hover:text-slate-200">Көшбасшылар кестесі</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}" class="text-slate-400 hover:text-slate-200">Профиль</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</footer>

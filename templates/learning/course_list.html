@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Курстар — CyberAcademy{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-2">
+      <div class="text-sm text-slate-400">
+        <a href="{% url 'learning:home' %}" class="hover:text-slate-200">Басты бет</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-300">Курстар</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-semibold leading-tight">Курстар</h1>
+      <p class="text-slate-300 max-w-3xl">
+        Киберқауіпсіздік негіздері бойынша қысқа, нақты сабақтар. Әр бөлім соңында квиз бар — XP жинап, деңгей көтересіз.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'learning:leaderboard' %}"
+         class="rounded-xl bg-cyan-500/20 border border-cyan-500/30 px-4 py-2 text-sm hover:bg-cyan-500/25">
+        Көшбасшылар кестесі
+      </a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts:profile' %}"
+           class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900">
+          Жеке кабинет
+        </a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}"
+           class="rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/15">
+          Кіру
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Course grid -->
+    <div class="lg:col-span-9">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {% for course in courses %}
+          <a href="{% url 'learning:course_detail' course.slug %}"
+             class="group rounded-2xl border border-slate-800 bg-slate-900/20 hover:bg-slate-900/35 transition overflow-hidden">
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500"></span>
+                    <span class="text-xs text-slate-400">Курс</span>
+                  </div>
+                  <div class="mt-2 text-lg font-semibold leading-snug group-hover:text-white">
+                    {{ course.title }}
+                  </div>
+                </div>
+                <div class="shrink-0 rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-right">
+                  <div class="text-[10px] text-slate-500">Сабақ</div>
+                  <div class="text-sm font-semibold text-slate-200">
+                    {{ course.lesson_count|default:0 }}
+                  </div>
+                </div>
+              </div>
+
+              {% if course.description %}
+                <div class="mt-3 text-sm text-slate-400 line-clamp-3">
+                  {{ course.description }}
+                </div>
+              {% else %}
+                <div class="mt-3 text-sm text-slate-500 line-clamp-3">
+                  Бұл курсқа қысқаша сипаттама әлі қосылмаған.
+                </div>
+              {% endif %}
+
+              <div class="mt-4 flex items-center justify-between text-sm">
+                <span class="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-slate-800 px-3 py-2 text-slate-300">
+                  Бастау
+                </span>
+                <span class="text-slate-400 group-hover:text-slate-200">
+                  Толығырақ →
+                </span>
+              </div>
+            </div>
+
+            <div class="h-1 w-full bg-slate-800 overflow-hidden">
+              <div class="h-full w-full translate-x-[-100%] group-hover:translate-x-0 transition duration-500 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+            </div>
+          </a>
+        {% empty %}
+          <div class="sm:col-span-2 xl:col-span-3 rounded-2xl border border-slate-800 bg-slate-900/20 p-8 text-center">
+            <div class="text-slate-200 font-semibold">Әзірге курс жоқ</div>
+            <div class="text-slate-400 text-sm mt-2">
+              Админка арқылы Course қосыңыз немесе жарияланғанын тексеріңіз.
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="lg:col-span-3 space-y-4">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/30 p-5">
+        <div class="text-sm text-slate-400">Нұсқаулық</div>
+        <div class="mt-2 text-slate-200 font-semibold">Қалай тиімді оқу керек?</div>
+        <ul class="mt-3 space-y-2 text-sm text-slate-400">
+          <li class="flex gap-2">
+            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-slate-500"></span>
+            Күніне 1 сабақ оқыңыз
+          </li>
+          <li class="flex gap-2">
+            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-slate-500"></span>
+            Соңында квиз тапсырып, XP алыңыз
+          </li>
+          <li class="flex gap-2">
+            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-slate-500"></span>
+            Стрик сақтап, деңгей көтеріңіз
+          </li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/20 p-5">
+        <div class="text-sm text-slate-400">Жылдам сілтемелер</div>
+        <div class="mt-3 grid gap-3">
+          <a href="{% url 'learning:leaderboard' %}" class="rounded-xl border border-slate-800 px-4 py-3 hover:bg-slate-900">
+            <div class="font-medium">Көшбасшылар</div>
+            <div class="text-sm text-slate-400">XP бойынша рейтинг</div>
+          </a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}" class="rounded-xl border border-slate-800 px-4 py-3 hover:bg-slate-900">
+              <div class="font-medium">Жеке кабинет</div>
+              <div class="text-sm text-slate-400">XP, деңгей, бейдждер</div>
+            </a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="rounded-xl border border-slate-800 px-4 py-3 hover:bg-slate-900">
+              <div class="font-medium">Кіру</div>
+              <div class="text-sm text-slate-400">Прогресті сақтау</div>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

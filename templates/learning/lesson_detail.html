@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — {{ lesson.course.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <section class="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/15 p-6 sm:p-8">
+    <div class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gradient-to-br from-cyan-400/20 to-violet-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-28 -left-28 h-72 w-72 rounded-full bg-gradient-to-br from-emerald-400/10 to-cyan-500/10 blur-3xl"></div>
+
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0 space-y-2">
+        <div class="text-sm text-slate-400">
+          <a href="{% url 'learning:home' %}" class="hover:text-slate-200">Басты бет</a>
+          <span class="mx-2">/</span>
+          <a href="{% url 'learning:course_list' %}" class="hover:text-slate-200">Курстар</a>
+          <span class="mx-2">/</span>
+          <a href="{% url 'learning:course_detail' lesson.course.slug %}" class="hover:text-slate-200">{{ lesson.course.title }}</a>
+          <span class="mx-2">/</span>
+          <span class="text-slate-300">{{ lesson.title }}</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-semibold leading-tight">
+          {{ lesson.title }}
+        </h1>
+
+        <div class="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+          <span class="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-1.5">
+            ⏱️ {{ lesson.estimated_minutes }} мин
+          </span>
+
+          {% if is_completed %}
+            <span class="inline-flex items-center gap-2 rounded-xl bg-emerald-500/15 border border-emerald-500/20 px-3 py-1.5 text-emerald-200">
+              ✅ Аяқталды
+            </span>
+          {% else %}
+            <span class="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-slate-800 px-3 py-1.5 text-slate-200">
+              ⏳ Оқылуда
+            </span>
+          {% endif %}
+
+          {% if lesson.quiz %}
+            <span class="inline-flex items-center gap-2 rounded-xl bg-cyan-500/15 border border-cyan-500/20 px-3 py-1.5 text-cyan-200">
+              🧩 Квиз бар
+            </span>
+          {% endif %}
+
+          {% if lesson.video_url or lesson.video_file %}
+            <span class="inline-flex items-center gap-2 rounded-xl bg-violet-500/15 border border-violet-500/20 px-3 py-1.5 text-violet-200">
+              ▶️ Видео бар
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        {% if lesson.quiz %}
+          <a href="{% url 'learning:quiz_take' course_slug=lesson.course.slug lesson_slug=lesson.slug %}"
+             class="rounded-xl bg-cyan-500/20 border border-cyan-500/30 px-4 py-2 text-sm hover:bg-cyan-500/25 transition active:scale-[0.99]">
+            Квизға өту
+          </a>
+        {% endif %}
+
+        <a href="{% url 'learning:course_detail' lesson.course.slug %}"
+           class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900 transition active:scale-[0.99]">
+          Курсқа қайту
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Main content -->
+    <div class="lg:col-span-8 space-y-6">
+
+      <!-- Course progress -->
+      <div class="rounded-3xl border border-slate-800 bg-slate-900/20 p-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="text-sm text-slate-400">Курс прогресі</div>
+            <div class="mt-1 text-lg font-semibold text-slate-100">
+              {{ completed_lessons }} / {{ total_lessons }} сабақ аяқталды
+            </div>
+            <div class="text-xs text-slate-500 mt-1">
+              Ағымдағы сабақ: {{ lesson_index }} / {{ total_lessons }}
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/40 px-4 py-3 text-right">
+            <div class="text-xs text-slate-400">Дайындық</div>
+            <div class="text-xl font-semibold tabular-nums text-slate-100">{{ progress_percent }}%</div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="courseProgressBar"
+                 data-progress="{{ progress_percent }}"
+                 class="h-full w-0 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+          </div>
+          <div class="mt-2 flex justify-between text-xs text-slate-500">
+            <span>Бастау</span>
+            <span>Аяқтау</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ Video block -->
+      {% if lesson.video_url or lesson.video_file %}
+      <section class="rounded-3xl border border-slate-800 bg-slate-900/15 overflow-hidden">
+        <div class="flex items-center justify-between gap-4 p-5 border-b border-slate-800">
+          <div>
+            <div class="text-sm text-slate-400">Видео сабақ</div>
+            <div class="mt-1 font-semibold text-slate-100">Тақырып: {{ lesson.title }}</div>
+          </div>
+
+          <button type="button"
+                  class="rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm text-slate-200 hover:bg-slate-900 transition active:scale-[0.99]"
+                  onclick="document.getElementById('videoWrap').scrollIntoView({behavior:'smooth',block:'start'});">
+            Төменге түсіру ↓
+          </button>
+        </div>
+
+        <div id="videoWrap" class="p-5">
+          {% if lesson.video_file %}
+            <div class="relative rounded-3xl border border-slate-800 bg-black overflow-hidden">
+              <video controls preload="metadata" class="w-full h-auto">
+                <source src="{{ lesson.video_file.url }}">
+                Браузер видео көрсетпейді.
+              </video>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">
+              Файл: {{ lesson.video_file.name }}
+            </div>
+          {% elif lesson.video_url %}
+            {# Кеңес: YouTube/Vimeo embed link берсең (iframe) әдемі көрінеді #}
+            <div class="relative rounded-3xl border border-slate-800 bg-black overflow-hidden aspect-video">
+              <iframe class="absolute inset-0 w-full h-full" src="{{ lesson.video_url }}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              <!-- <iframe class="absolute inset-0 w-full h-full"
+                      src="#"
+                      title="Lesson video"
+                      frameborder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen></iframe> -->
+            </div>
+            <div class="mt-3 text-xs text-slate-500">
+              Егер сілтеме ашылмаса — video_url-ды embed форматына ауыстыр.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- Lesson content -->
+      <article class="rounded-3xl border border-slate-800 bg-slate-900/15 p-6">
+        <div class="prose prose-invert max-w-none
+                    prose-p:text-slate-300
+                    prose-headings:text-slate-100
+                    prose-strong:text-slate-100">
+          {{ lesson.content|safe }}
+        </div>
+      </article>
+
+      <!-- Navigation next/prev -->
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% if prev_lesson %}
+          <a href="{% url 'learning:lesson_detail' course_slug=lesson.course.slug lesson_slug=prev_lesson.slug %}"
+             class="group rounded-3xl border border-slate-800 bg-slate-900/20 p-5 hover:bg-slate-900/35 transition hover:-translate-y-0.5 active:translate-y-0">
+            <div class="text-xs text-slate-400">← Алдыңғы сабақ</div>
+            <div class="mt-1 font-semibold text-slate-200 line-clamp-1 group-hover:text-white">{{ prev_lesson.title }}</div>
+            <div class="mt-1 text-sm text-slate-400">{{ prev_lesson.estimated_minutes }} мин</div>
+          </a>
+        {% else %}
+          <div class="rounded-3xl border border-slate-800 bg-slate-900/10 p-5">
+            <div class="text-xs text-slate-500">Алдыңғы сабақ жоқ</div>
+            <div class="mt-1 text-sm text-slate-500">Бұл — бірінші сабақ.</div>
+          </div>
+        {% endif %}
+
+        {% if next_lesson %}
+          <a href="{% url 'learning:lesson_detail' course_slug=lesson.course.slug lesson_slug=next_lesson.slug %}"
+             class="group rounded-3xl border border-slate-800 bg-slate-900/20 p-5 hover:bg-slate-900/35 transition hover:-translate-y-0.5 active:translate-y-0">
+            <div class="text-xs text-slate-400">Келесі сабақ →</div>
+            <div class="mt-1 font-semibold text-slate-200 line-clamp-1 group-hover:text-white">{{ next_lesson.title }}</div>
+            <div class="mt-1 text-sm text-slate-400">{{ next_lesson.estimated_minutes }} мин</div>
+          </a>
+        {% else %}
+          <div class="rounded-3xl border border-slate-800 bg-slate-900/10 p-5">
+            <div class="text-xs text-slate-500">Келесі сабақ жоқ</div>
+            <div class="mt-1 text-sm text-slate-500">Сіз курс соңына жеттіңіз.</div>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="lg:col-span-4 space-y-6">
+
+      <div class="rounded-3xl border border-slate-800 bg-slate-900/25 p-5">
+        <div class="text-sm text-slate-400">Жылдам әрекеттер</div>
+
+        <div class="mt-3 grid gap-3">
+          {% if lesson.quiz %}
+            <a href="{% url 'learning:quiz_take' course_slug=lesson.course.slug lesson_slug=lesson.slug %}"
+               class="rounded-2xl bg-cyan-500/20 border border-cyan-500/30 px-4 py-3 hover:bg-cyan-500/25 transition active:scale-[0.99]">
+              <div class="font-semibold text-slate-100">Квиз тапсыру</div>
+              <div class="text-sm text-slate-200">Білімді бекіту + XP</div>
+            </a>
+          {% endif %}
+
+          {% if lesson.video_url or lesson.video_file %}
+            <a href="#videoWrap"
+               class="rounded-2xl border border-slate-800 px-4 py-3 hover:bg-slate-900 transition active:scale-[0.99]">
+              <div class="font-semibold text-slate-100">Видеоны көру</div>
+              <div class="text-sm text-slate-400">Сабақтың видеосы бар</div>
+            </a>
+          {% endif %}
+
+          <a href="{% url 'learning:course_detail' lesson.course.slug %}"
+             class="rounded-2xl border border-slate-800 px-4 py-3 hover:bg-slate-900 transition active:scale-[0.99]">
+            <div class="font-semibold text-slate-100">Курс беті</div>
+            <div class="text-sm text-slate-400">Барлық сабақтар тізімі</div>
+          </a>
+
+          <a href="{% url 'learning:leaderboard' %}"
+             class="rounded-2xl border border-slate-800 px-4 py-3 hover:bg-slate-900 transition active:scale-[0.99]">
+            <div class="font-semibold text-slate-100">Көшбасшылар</div>
+            <div class="text-sm text-slate-400">XP бойынша рейтинг</div>
+          </a>
+        </div>
+      </div>
+
+      {% if user.is_authenticated and user.stats %}
+        <div class="rounded-3xl border border-slate-800 bg-slate-900/20 p-5">
+          <div class="text-sm text-slate-400">Сіздің статистика</div>
+          <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
+              <div class="text-xs text-slate-500">Деңгей</div>
+              <div class="text-lg font-semibold text-slate-100">Lv {{ user.stats.level }}</div>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
+              <div class="text-xs text-slate-500">XP</div>
+              <div class="text-lg font-semibold text-slate-100 tabular-nums">{{ user.stats.xp }}</div>
+            </div>
+          </div>
+          <div class="mt-3 rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
+            <div class="text-xs text-slate-500">Стрик</div>
+            <div class="text-sm text-slate-300 mt-1">{{ user.stats.streak_days }} күн</div>
+          </div>
+        </div>
+      {% endif %}
+
+    </aside>
+
+  </div>
+</div>
+
+<style>
+  @keyframes barGrow { from { width: 0; } to { width: var(--w); } }
+  @keyframes popIn { 0%{transform:translateY(10px);opacity:0} 100%{transform:translateY(0);opacity:1} }
+  .anim-pop { animation: popIn .45s ease-out both; }
+</style>
+
+<script>
+(function () {
+  // progress bar animate
+  const el = document.getElementById("courseProgressBar");
+  if (el) {
+    const p = Number(el.dataset.progress || 0);
+    const clamped = Math.max(0, Math.min(100, p));
+    el.style.setProperty("--w", clamped + "%");
+    el.style.animation = "barGrow 900ms cubic-bezier(.2,.9,.2,1) forwards";
+  }
+
+  // subtle pop on load
+  const blocks = document.querySelectorAll("section, article, aside");
+  blocks.forEach((b, i) => {
+    b.classList.add("anim-pop");
+    b.style.animationDelay = (i * 40) + "ms";
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Ойындар — CyberAcademy{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-2">
+      <div class="text-sm text-slate-400">
+        <a href="{% url 'learning:home' %}" class="hover:text-slate-200">Басты бет</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-300">Ойындар</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-semibold">Ойындар</h1>
+
+      <p class="text-slate-300 max-w-3xl">
+        Қауіпсіздік дағдыларын ойын арқылы бекіт. Нақты аккаунт/пароль енгізбе — бұл симулятор ✅
+      </p>
+
+      {% if user.is_authenticated %}
+        <div class="inline-flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-950/40 px-3 py-2">
+          <!-- avatar initials -->
+          <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-500 grid place-items-center shadow-sm shadow-cyan-500/20">
+            <span class="text-white font-semibold text-sm">
+              {{ user.get_username|slice:":1"|upper }}
+            </span>
+          </div>
+
+          <div class="leading-tight">
+            <div class="text-sm font-semibold text-slate-100">{{ user.get_username }}</div>
+            <div class="text-xs text-slate-400">Қош келдіңіз 👋</div>
+          </div>
+
+          <a href="{% url 'accounts:profile' %}"
+             class="ml-1 rounded-xl border border-slate-800 px-3 py-2 text-xs text-slate-200 hover:bg-slate-900 transition">
+            Профиль
+          </a>
+        </div>
+      {% else %}
+        <div class="text-sm text-slate-400">
+          Ойындардан XP алу үшін
+          <a class="text-slate-200 hover:text-white" href="{% url 'accounts:login' %}">кіру</a>
+          немесе
+          <a class="text-slate-200 hover:text-white" href="{% url 'accounts:signup' %}">тіркелу</a>
+          керек.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'learning:leaderboard' %}"
+         class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900 transition">
+        Көшбасшылар
+      </a>
+      <a href="{% url 'learning:course_list' %}"
+         class="rounded-xl bg-white/10 px-4 py-2 text-sm hover:bg-white/15 transition">
+        Курстар
+      </a>
+
+      {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:login' %}"
+           class="rounded-xl border border-slate-800 px-4 py-2 text-sm hover:bg-slate-900 transition">
+          Кіру
+        </a>
+        <a href="{% url 'accounts:signup' %}"
+           class="rounded-xl bg-cyan-500/20 border border-cyan-500/30 px-4 py-2 text-sm hover:bg-cyan-500/25 transition">
+          Тіркелу
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Cards -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for g in games %}
+
+      {% if g.url_name %}
+        <a href="{% url g.url_name %}"
+           class="group rounded-3xl border border-slate-800 bg-slate-900/20 p-6 hover:bg-slate-900/30 transition
+                  hover:-translate-y-0.5 active:translate-y-0">
+      {% else %}
+        <div class="rounded-3xl border border-slate-800 bg-slate-900/10 p-6 opacity-60 cursor-not-allowed">
+      {% endif %}
+
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-950/40 px-3 py-1 text-xs text-slate-300">
+              <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+              {{ g.tag|default:"Ойын" }}
+            </div>
+
+            <h2 class="mt-3 text-lg font-semibold text-slate-100 group-hover:text-white">
+              {{ g.title }}
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-400 line-clamp-3">
+              {{ g.desc }}
+            </p>
+          </div>
+
+          <!-- Icon -->
+          <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-500 grid place-items-center shadow-sm shadow-cyan-500/20">
+            {% if g.icon == "phish" %}
+              <!-- mail/hook -->
+              <svg viewBox="0 0 24 24" class="h-6 w-6 text-white" fill="none" aria-hidden="true">
+                <path d="M4 6h16v12H4V6z" stroke="currentColor" stroke-width="1.8" />
+                <path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M15 17c1.8 0 3-1.2 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            {% elif g.icon == "password" %}
+              <!-- lock -->
+              <svg viewBox="0 0 24 24" class="h-6 w-6 text-white" fill="none" aria-hidden="true">
+                <path d="M8 11V9a4 4 0 018 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M7 11h10v9H7v-9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M12 15v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            {% elif g.icon == "url" %}
+              <!-- link -->
+              <svg viewBox="0 0 24 24" class="h-6 w-6 text-white" fill="none" aria-hidden="true">
+                <path d="M10 13a5 5 0 010-7l1-1a5 5 0 017 7l-1 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M14 11a5 5 0 010 7l-1 1a5 5 0 01-7-7l1-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            {% else %}
+              <!-- shield -->
+              <svg viewBox="0 0 24 24" class="h-6 w-6 text-white" fill="none" aria-hidden="true">
+                <path d="M12 2l7 4v6c0 5-3 9-7 10C8 21 5 17 5 12V6l7-4z"
+                      stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mt-5 grid gap-2 text-xs">
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/30 px-4 py-3 text-slate-300">
+            <div class="text-slate-400">XP</div>
+            <div class="mt-1 font-semibold">{{ g.xp|default:"—" }}</div>
+          </div>
+
+          {% if g.badge %}
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/30 px-4 py-3 text-slate-300">
+              <div class="text-slate-400">Бейдж</div>
+              <div class="mt-1 font-semibold">{{ g.badge }}</div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mt-5 inline-flex items-center gap-2 text-sm text-slate-300 group-hover:text-white">
+          {% if g.url_name %}Ойнау{% else %}Жақында{% endif %}
+          <span class="transition group-hover:translate-x-0.5">→</span>
+        </div>
+
+      {% if g.url_name %}
+        </a>
+      {% else %}
+        </div>
+      {% endif %}
+
+    {% empty %}
+      <div class="sm:col-span-2 lg:col-span-3 rounded-3xl border border-slate-800 bg-slate-900/20 p-8 text-center">
+        <div class="text-slate-200 font-semibold">Ойындар әзірге жоқ</div>
+        <div class="text-slate-400 text-sm mt-2">Админ/код арқылы ойындар тізімін қос.</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="rounded-3xl border border-slate-800 bg-slate-900/20 p-6">
+    <div class="text-sm text-slate-400">Кеңес</div>
+    <div class="mt-2 text-slate-300">
+      XP тек логин болғанда беріледі. Егер XP көрінбей қалса — профильге кіріп қайта жүктеп көр.
+    </div>
+  </div>
+  
+
+</div>
+{% endblock %}
